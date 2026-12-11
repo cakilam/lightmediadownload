@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1f17">
+  <meta name="app-version" content="1.0.0">
+  <title>Lightmediadownloader</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/fonts/noto-sans-sc.css">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <svg class="icon-sprite" aria-hidden="true">
+    <symbol id="i-download" viewBox="0 0 24 24">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+      <path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24">
+      <path d="M5 12h14"/><path d="M12 5v14"/>
+    </symbol>
+    <symbol id="i-link" viewBox="0 0 24 24">
+      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+    </symbol>
+    <symbol id="i-list-video" viewBox="0 0 24 24">
+      <path d="M12 12H3"/><path d="M12 18H3"/><path d="M16 6H3"/>
+      <rect x="14" y="12" width="7" height="7" rx="1"/>
+      <path d="m17 14.5 2 1.5-2 1.5z"/>
+    </symbol>
+    <symbol id="i-library" viewBox="0 0 24 24">
+      <path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/>
+      <path d="M4 4v16"/>
+    </symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24">
+      <path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/>
+      <circle cx="7" cy="7" r="3"/>
+    </symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24">
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+    </symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/>
+      <path d="m4.93 4.93 1.42 1.42"/><path d="m17.66 17.66 1.41 1.41"/>
+      <path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/>
+      <path d="m19.07 4.93-1.41 1.41"/>
+    </symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24">
+      <path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/>
+      <path d="M5 12.86a10 10 0 0 1 14 0"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/>
+    </symbol>
+    <symbol id="i-hard-drive" viewBox="0 0 24 24">
+      <path d="M22 12H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11Z"/>
+      <path d="M6 16h.01"/><path d="M10 16h.01"/>
+    </symbol>
+    <symbol id="i-play" viewBox="0 0 24 24">
+      <path d="m6 3 14 9-14 9z"/>
+    </symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10"/><rect x="9" y="9" width="6" height="6" rx="1"/>
+    </symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24">
+      <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/>
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24">
+      <path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>
+      <path d="M10 11v5"/><path d="M14 11v5"/>
+    </symbol>
+    <symbol id="i-external" viewBox="0 0 24 24">
+      <path d="M15 3h6v6"/><path d="M10 14 21 3"/>
+      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+    </symbol>
+    <symbol id="i-x" viewBox="0 0 24 24">
+      <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+    </symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24">
+      <path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/>
+      <path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/>
+      <path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+    </symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24">
+      <rect x="8" y="8" width="12" height="12" rx="2"/>
+      <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>
+    </symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24">
+      <path d="m6 9 6 6 6-6"/>
+    </symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24">
+      <path d="m9 18 6-6-6-6"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="m20 6-11 11-5-5"/>
+    </symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24">
+      <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/>
+      <path d="M12 9v4"/><path d="M12 17h.01"/>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+    </symbol>
+    <symbol id="i-film" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="18" height="18" rx="2"/>
+      <path d="M7 3v18"/><path d="M17 3v18"/><path d="M3 7h4"/>
+      <path d="M3 17h4"/><path d="M17 7h4"/><path d="M17 17h4"/>
+    </symbol>
+    <symbol id="i-folder-down" viewBox="0 0 24 24">
+      <path d="M20 20H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v2"/>
+      <path d="M12 11v7"/><path d="m9 15 3 3 3-3"/>
+    </symbol>
+    <symbol id="i-server" viewBox="0 0 24 24">
+      <rect x="2" y="3" width="20" height="7" rx="2"/>
+      <rect x="2" y="14" width="20" height="7" rx="2"/>
+      <path d="M6 6.5h.01"/><path d="M6 17.5h.01"/>
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24">
+      <path d="M20 13c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V5l8-3 8 3z"/>
+      <path d="m9 12 2 2 4-4"/>
+    </symbol>
+    <symbol id="i-file-video" viewBox="0 0 24 24">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+      <path d="M14 2v6h6"/><path d="m10 11 5 3-5 3z"/>
+    </symbol>
+    <symbol id="i-more" viewBox="0 0 24 24">
+      <circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/>
+      <circle cx="19" cy="12" r="1"/>
+    </symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24">
+      <rect x="6" y="4" width="4" height="16" rx="1"/>
+      <rect x="14" y="4" width="4" height="16" rx="1"/>
+    </symbol>
+  </svg>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" data-view-target="queue" aria-label="Lightmediadownloader 首页">
+        <span class="brand-mark" aria-hidden="true">
+          <span class="brand-l">L</span>
+          <span class="brand-arrow">
+            <svg viewBox="0 0 20 20"><path d="M10 3v10m-4-4 4 4 4-4M4 17h12"/></svg>
+          </span>
+        </span>
+        <span class="brand-copy">
+          <strong>Lightmedia</strong>
+          <span>downloader</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="主导航">
+        <button class="nav-item is-active" type="button" data-view-target="queue">
+          <svg class="icon"><use href="#i-list-video"/></svg>
+          <span>下载队列</span>
+          <span class="nav-count" id="nav-active-count">0</span>
+        </button>
+        <button class="nav-item" type="button" data-view-target="library">
+          <svg class="icon"><use href="#i-library"/></svg>
+          <span>媒体库</span>
+          <span class="nav-count" id="nav-file-count">0</span>
+        </button>
+        <button class="nav-item" type="button" data-view-target="settings">
+          <svg class="icon"><use href="#i-settings"/></svg>
+          <span>偏好设置</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+
+      <div class="storage-block">
+        <div class="storage-heading">
+          <svg class="icon"><use href="#i-hard-drive"/></svg>
+          <span>存储空间</span>
+          <span id="storage-percent">--</span>
+        </div>
+        <div class="storage-track"><span id="storage-bar"></span></div>
+        <p id="storage-copy">正在读取</p>
+      </div>
+
+      <div class="server-card">
+        <span class="status-dot is-online"></span>
+        <span class="server-copy">
+          <strong>Docker 服务</strong>
+          <small id="server-version">连接中</small>
+        </span>
+        <svg class="icon server-wifi"><use href="#i-wifi"/></svg>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-title">
+          <span class="mobile-brand">Lightmedia</span>
+          <span class="topbar-kicker">WORKSPACE</span>
+          <strong id="topbar-view-name">下载队列</strong>
+        </div>
+        <div class="topbar-actions">
+          <span class="live-pill" id="engine-pill"><span class="status-dot"></span><span id="engine-pill-text">检测引擎</span></span>
+          <button class="icon-button theme-toggle" id="theme-toggle" type="button" aria-label="切换深色模式">
+            <svg class="icon icon-moon"><use href="#i-moon"/></svg>
+            <svg class="icon icon-sun"><use href="#i-sun"/></svg>
+          </button>
+          <button class="button button-primary top-add-button" type="button" id="open-task-dialog">
+            <svg class="icon"><use href="#i-plus"/></svg>
+            <span>新建下载</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <section class="view is-active" id="view-queue" data-view="queue">
+          <div class="page-heading queue-heading">
+            <div>
+              <span class="eyebrow">TRANSFER CENTER</span>
+              <h1>下载队列</h1>
+            </div>
+            <p class="today-label" id="today-label"></p>
+          </div>
+
+          <form class="capture-bar" id="quick-form">
+            <div class="capture-field">
+              <svg class="icon capture-icon"><use href="#i-link"/></svg>
+              <label class="sr-only" for="quick-url">M3U8 链接</label>
+              <input id="quick-url" name="url" type="url" autocomplete="off" placeholder="粘贴 M3U8 链接" required>
+              <button type="button" class="capture-clear" id="capture-clear" aria-label="清空链接">
+                <svg class="icon"><use href="#i-x"/></svg>
+              </button>
+            </div>
+            <button type="button" class="button button-quiet options-button" id="quick-options">
+              <svg class="icon"><use href="#i-sliders"/></svg>
+              <span>参数</span>
+            </button>
+            <button type="submit" class="button button-dark capture-submit">
+              <svg class="icon"><use href="#i-download"/></svg>
+              <span>加入队列</span>
+            </button>
+          </form>
+
+          <section class="metric-band" aria-label="概览">
+            <article class="metric">
+              <span class="metric-icon metric-green"><svg class="icon"><use href="#i-download"/></svg></span>
+              <div>
+                <span>进行中</span>
+                <strong id="metric-active">0</strong>
+              </div>
+              <small id="metric-active-note">队列空闲</small>
+            </article>
+            <article class="metric">
+              <span class="metric-icon metric-blue"><svg class="icon"><use href="#i-check"/></svg></span>
+              <div>
+                <span>已完成</span>
+                <strong id="metric-completed">0</strong>
+              </div>
+              <small id="metric-completed-note">累计任务</small>
+            </article>
+            <article class="metric">
+              <span class="metric-icon metric-orange"><svg class="icon"><use href="#i-hard-drive"/></svg></span>
+              <div>
+                <span>已下载</span>
+                <strong id="metric-bytes">0 B</strong>
+              </div>
+              <small>成品体积</small>
+            </article>
+            <article class="metric">
+              <span class="metric-icon metric-violet"><svg class="icon"><use href="#i-server"/></svg></span>
+              <div>
+                <span>并发通道</span>
+                <strong id="metric-concurrency">8</strong>
+              </div>
+              <small>分片线程</small>
+            </article>
+          </section>
+
+          <div class="queue-layout">
+            <section class="queue-panel">
+              <div class="list-toolbar">
+                <div class="segmented" id="task-filters" role="group" aria-label="任务筛选">
+                  <button class="is-active" type="button" data-filter="all">全部</button>
+                  <button type="button" data-filter="active">下载中</button>
+                  <button type="button" data-filter="completed">已完成</button>
+                  <button type="button" data-filter="failed">异常</button>
+                </div>
+                <label class="search-field">
+                  <svg class="icon"><use href="#i-search"/></svg>
+                  <span class="sr-only">搜索任务</span>
+                  <input id="task-search" type="search" placeholder="搜索">
+                </label>
+              </div>
+              <div class="task-list" id="task-list"></div>
+            </section>
+
+            <aside class="detail-panel" id="detail-panel">
+              <div class="detail-empty">
+                <span class="detail-empty-icon"><svg class="icon"><use href="#i-film"/></svg></span>
+                <strong>当前无任务</strong>
+                <span>选择一个任务查看详情</span>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="view-library" data-view="library">
+          <div class="page-heading">
+            <div>
+              <span class="eyebrow">LOCAL MEDIA</span>
+              <h1>媒体库</h1>
+            </div>
+            <div class="heading-actions">
+              <label class="search-field search-wide">
+                <svg class="icon"><use href="#i-search"/></svg>
+                <span class="sr-only">搜索媒体库</span>
+                <input id="file-search" type="search" placeholder="搜索文件">
+              </label>
+              <button class="icon-button" id="refresh-files" type="button" aria-label="刷新媒体库">
+                <svg class="icon"><use href="#i-refresh"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="library-summary">
+            <div>
+              <span>文件数量</span>
+              <strong id="library-count">0</strong>
+            </div>
+            <div>
+              <span>占用空间</span>
+              <strong id="library-size">0 B</strong>
+            </div>
+            <div>
+              <span>保存位置</span>
+              <strong class="mono" id="library-path">/downloads</strong>
+            </div>
+          </div>
+          <div class="file-grid" id="file-grid"></div>
+        </section>
+
+        <section class="view" id="view-settings" data-view="settings">
+          <div class="page-heading">
+            <div>
+              <span class="eyebrow">PREFERENCES</span>
+              <h1>偏好设置</h1>
+            </div>
+          </div>
+          <div class="settings-grid">
+            <section class="settings-section">
+              <div class="section-heading">
+                <span class="section-icon"><svg class="icon"><use href="#i-sliders"/></svg></span>
+                <div><h2>下载默认值</h2><p>新建任务时自动应用</p></div>
+              </div>
+              <div class="setting-row">
+                <div><strong>默认清晰度</strong><span>M3U8 主列表选择</span></div>
+                <select id="default-quality">
+                  <option value="best">自动最高</option>
+                  <option value="2160">4K</option>
+                  <option value="1080">1080p</option>
+                  <option value="720">720p</option>
+                  <option value="480">480p</option>
+                </select>
+              </div>
+              <div class="setting-row">
+                <div><strong>输出格式</strong><span>合并容器</span></div>
+                <select id="default-format">
+                  <option value="mp4">MP4</option>
+                  <option value="mkv">MKV</option>
+                </select>
+              </div>
+              <div class="setting-row">
+                <div><strong>分片并发</strong><span>1 - 32 路</span></div>
+                <div class="stepper">
+                  <button type="button" data-step-target="default-concurrency" data-delta="-2" aria-label="减少并发">−</button>
+                  <input id="default-concurrency" type="number" min="1" max="32" value="8">
+                  <button type="button" data-step-target="default-concurrency" data-delta="2" aria-label="增加并发">+</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="settings-section">
+              <div class="section-heading">
+                <span class="section-icon"><svg class="icon"><use href="#i-sun"/></svg></span>
+                <div><h2>外观</h2><p>跟随当前使用环境</p></div>
+              </div>
+              <div class="theme-choice" id="theme-choice">
+                <button type="button" data-theme-choice="light">
+                  <span class="theme-preview theme-preview-light"></span>
+                  <span>浅色</span>
+                  <svg class="icon choice-check"><use href="#i-check"/></svg>
+                </button>
+                <button type="button" data-theme-choice="dark">
+                  <span class="theme-preview theme-preview-dark"></span>
+                  <span>深色</span>
+                  <svg class="icon choice-check"><use href="#i-check"/></svg>
+                </button>
+              </div>
+              <div class="setting-row compact">
+                <div><strong>自动刷新</strong><span>队列状态</span></div>
+                <label class="switch"><input id="auto-refresh" type="checkbox" checked><span></span></label>
+              </div>
+            </section>
+
+            <section class="settings-section settings-engine">
+              <div class="section-heading">
+                <span class="section-icon"><svg class="icon"><use href="#i-server"/></svg></span>
+                <div><h2>处理引擎</h2><p>容器运行时状态</p></div>
+              </div>
+              <div class="engine-row">
+                <span class="engine-name">FFmpeg</span>
+                <span class="engine-state" id="engine-ffmpeg"><span class="status-dot"></span>检测中</span>
+              </div>
+              <div class="engine-row">
+                <span class="engine-name">FFprobe</span>
+                <span class="engine-state" id="engine-ffprobe"><span class="status-dot"></span>检测中</span>
+              </div>
+              <div class="engine-row">
+                <span class="engine-name">OpenSSL</span>
+                <span class="engine-state" id="engine-openssl"><span class="status-dot"></span>检测中</span>
+              </div>
+              <button class="button button-quiet full-width" type="button" id="refresh-engine">
+                <svg class="icon"><use href="#i-refresh"/></svg>
+                <span>重新检测</span>
+              </button>
+            </section>
+
+            <section class="settings-section settings-system">
+              <div class="section-heading">
+                <span class="section-icon"><svg class="icon"><use href="#i-shield"/></svg></span>
+                <div><h2>运行信息</h2><p>Lightmediadownloader</p></div>
+              </div>
+              <dl class="system-list">
+                <div><dt>版本</dt><dd id="system-version">--</dd></div>
+                <div><dt>保存目录</dt><dd id="system-download-path">--</dd></div>
+                <div><dt>活动任务上限</dt><dd id="system-active-limit">--</dd></div>
+                <div><dt>分片并发上限</dt><dd id="system-segment-limit">--</dd></div>
+                <div><dt>访问保护</dt><dd id="system-auth">--</dd></div>
+              </dl>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <nav class="mobile-nav" aria-label="移动端导航">
+      <button class="is-active" type="button" data-view-target="queue">
+        <svg class="icon"><use href="#i-list-video"/></svg><span>队列</span>
+      </button>
+      <button type="button" data-view-target="library">
+        <svg class="icon"><use href="#i-library"/></svg><span>媒体库</span>
+      </button>
+      <button type="button" data-view-target="settings">
+        <svg class="icon"><use href="#i-settings"/></svg><span>设置</span>
+      </button>
+    </nav>
+  </div>
+
+  <dialog class="modal task-modal" id="task-dialog">
+    <form method="dialog" class="modal-card" id="task-form">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow">NEW TRANSFER</span>
+          <h2>新建下载</h2>
+        </div>
+        <button class="icon-button modal-close" type="button" data-close-dialog="task-dialog" aria-label="关闭">
+          <svg class="icon"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <label class="form-field">
+          <span>M3U8 地址</span>
+          <div class="input-with-icon">
+            <svg class="icon"><use href="#i-link"/></svg>
+            <input id="dialog-url" name="url" type="url" placeholder="https://example.com/playlist.m3u8" required>
+          </div>
+        </label>
+        <div class="form-grid">
+          <label class="form-field">
+            <span>文件名</span>
+            <input id="dialog-filename" name="filename" type="text" autocomplete="off" placeholder="自动识别">
+          </label>
+          <label class="form-field">
+            <span>输出格式</span>
+            <select id="dialog-format" name="format">
+              <option value="mp4">MP4</option>
+              <option value="mkv">MKV</option>
+            </select>
+          </label>
+        </div>
+        <fieldset class="form-field">
+          <legend>清晰度</legend>
+          <div class="quality-picker" id="quality-picker">
+            <label><input type="radio" name="quality" value="best" checked><span>自动</span></label>
+            <label><input type="radio" name="quality" value="2160"><span>4K</span></label>
+            <label><input type="radio" name="quality" value="1080"><span>1080p</span></label>
+            <label><input type="radio" name="quality" value="720"><span>720p</span></label>
+            <label><input type="radio" name="quality" value="480"><span>480p</span></label>
+          </div>
+        </fieldset>
+        <label class="form-field">
+          <span class="field-label-line">并发分片 <output id="dialog-concurrency-output">8</output></span>
+          <input class="range-input" id="dialog-concurrency" name="concurrency" type="range" min="1" max="32" value="8">
+          <span class="range-scale"><span>1</span><span>8</span><span>16</span><span>24</span><span>32</span></span>
+        </label>
+
+        <details class="advanced-details">
+          <summary>
+            <span><svg class="icon"><use href="#i-sliders"/></svg>请求参数</span>
+            <svg class="icon summary-arrow"><use href="#i-chevron-down"/></svg>
+          </summary>
+          <div class="advanced-body">
+            <div class="form-grid">
+              <label class="form-field">
+                <span>Referer</span>
+                <input id="dialog-referer" name="referer" type="text" placeholder="https://example.com/">
+              </label>
+              <label class="form-field">
+                <span>User-Agent</span>
+                <input id="dialog-user-agent" name="userAgent" type="text" placeholder="默认浏览器 UA">
+              </label>
+            </div>
+            <label class="form-field">
+              <span>Cookie</span>
+              <input id="dialog-cookie" name="cookie" type="text" placeholder="key=value; key2=value2">
+            </label>
+            <label class="form-field">
+              <span>额外请求头</span>
+              <textarea id="dialog-headers" name="headers" rows="3" placeholder="Origin: https://example.com&#10;Authorization: Bearer ..."></textarea>
+            </label>
+            <label class="form-field">
+              <span>HTTP 代理</span>
+              <input id="dialog-proxy" name="proxy" type="text" placeholder="http://127.0.0.1:7890">
+            </label>
+          </div>
+        </details>
+        <div class="inspect-result" id="inspect-result" hidden></div>
+      </div>
+      <div class="modal-actions">
+        <button class="button button-quiet" type="button" id="inspect-button">
+          <svg class="icon"><use href="#i-search"/></svg>
+          <span>解析链接</span>
+        </button>
+        <button class="button button-primary" type="submit" id="dialog-submit">
+          <svg class="icon"><use href="#i-download"/></svg>
+          <span>开始下载</span>
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal preview-modal" id="preview-dialog">
+    <div class="preview-card">
+      <div class="preview-head">
+        <div>
+          <span class="eyebrow">MEDIA PREVIEW</span>
+          <h2 id="preview-title">视频预览</h2>
+        </div>
+        <button class="icon-button modal-close" type="button" data-close-dialog="preview-dialog" aria-label="关闭">
+          <svg class="icon"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <div class="video-stage">
+        <video id="preview-video" controls playsinline></video>
+        <span class="video-watermark">LIGHTMEDIA</span>
+      </div>
+      <div class="preview-foot">
+        <div><span id="preview-meta">--</span></div>
+        <div class="preview-actions">
+          <button class="button button-quiet" type="button" id="preview-delete">
+            <svg class="icon"><use href="#i-trash"/></svg><span>删除</span>
+          </button>
+          <a class="button button-primary" id="preview-download" href="#" download>
+            <svg class="icon"><use href="#i-download"/></svg><span>下载文件</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="modal confirm-modal" id="confirm-dialog">
+    <form method="dialog" class="confirm-card">
+      <span class="confirm-icon"><svg class="icon"><use href="#i-alert"/></svg></span>
+      <h2 id="confirm-title">确认操作</h2>
+      <p id="confirm-message"></p>
+      <div class="confirm-actions">
+        <button class="button button-quiet" value="cancel">取消</button>
+        <button class="button button-danger" id="confirm-accept" value="confirm">确认</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal auth-modal" id="auth-dialog">
+    <form method="dialog" class="auth-card" id="auth-form">
+      <span class="auth-mark"><img src="/favicon.svg" alt=""></span>
+      <span class="eyebrow">SECURE ACCESS</span>
+      <h2>访问令牌</h2>
+      <p>输入容器环境变量中配置的 LMD_ACCESS_TOKEN</p>
+      <label class="form-field">
+        <span>Token</span>
+        <input id="auth-token" type="password" autocomplete="current-password" required>
+      </label>
+      <button class="button button-primary full-width" type="submit">进入工作台</button>
+      <span class="auth-error" id="auth-error"></span>
+    </form>
+  </dialog>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
+

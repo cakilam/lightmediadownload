@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+data/*
+!data/.gitkeep
+downloads/*
+!downloads/.gitkeep
+tests/.tmp/
+release/
+ffmpeg.exe
+ffprobe.exe
+
