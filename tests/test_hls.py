@@ -20,7 +20,7 @@ MASTER = """#EXTM3U
 #EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",NAME="Chinese",DEFAULT=YES,AUTOSELECT=YES,URI="audio.m3u8"
 #EXT-X-STREAM-INF:BANDWIDTH=2400000,RESOLUTION=1280x720,CODECS="avc1.4d401f,mp4a.40.2",AUDIO="audio"
 720/index.m3u8
-#EXT-X-STREAM-INF:BANDWIDTH=5200000,AVERAGE-BANDWIDTH=4800000,RESOLUTION=1920x1080,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio"
+#EXT-X-STREAM-INF:BANDWIDTH=5200000,AVERAGE-BANDWIDTH=4800000,RESOLUTION=1920x1080,VIDEO-RANGE=PQ,CODECS="hvc1.2.4.L153,mp4a.40.2",AUDIO="audio"
 1080/index.m3u8
 """
 
@@ -59,6 +59,7 @@ class HLSParserTests(unittest.TestCase):
         self.assertEqual(parsed.kind, "master")
         self.assertEqual(len(parsed.variants), 2)
         self.assertEqual(parsed.variants[1].resolution, "1920x1080")
+        self.assertEqual(parsed.variants[1].video_range, "PQ")
         self.assertEqual(
             parsed.variants[1].uri,
             "https://cdn.example.com/1080/index.m3u8",

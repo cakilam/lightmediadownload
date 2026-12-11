@@ -70,8 +70,8 @@ def load_settings() -> Settings:
         directory.mkdir(parents=True, exist_ok=True)
 
     return Settings(
-        app_name="Lightmediadownloader",
-        version="1.0.0",
+        app_name="lightmediadownload",
+        version="1.1.1",
         base_dir=base_dir,
         web_dir=base_dir / "web",
         data_dir=data_dir,

@@ -104,10 +104,8 @@ def _probe_media(
         settings.ffprobe_bin,
         "-v",
         "error",
-        "-show_entries",
-        "format=duration,size",
-        "-show_entries",
-        "stream=codec_type,codec_name,width,height",
+        "-show_streams",
+        "-show_format",
         "-of",
         "json",
         str(path),
@@ -153,8 +151,43 @@ def _probe_media(
         "streams": streams,
         "duration": duration,
         "resolution": resolution,
+        "width": int(video.get("width") or 0) if video else 0,
+        "height": int(video.get("height") or 0) if video else 0,
+        "hdr": detect_hdr(video) if video else "",
         "size": int(format_info.get("size") or path.stat().st_size),
     }
+
+
+def detect_hdr(stream: dict | None) -> str:
+    if not stream:
+        return ""
+    codec_tag = str(stream.get("codec_tag_string") or "").lower()
+    codec_name = str(stream.get("codec_name") or "").lower()
+    transfer = str(stream.get("color_transfer") or "").lower()
+    primaries = str(stream.get("color_primaries") or "").lower()
+    pix_fmt = str(stream.get("pix_fmt") or "").lower()
+    side_data = " ".join(
+        str(item.get("side_data_type") or "").lower()
+        for item in (stream.get("side_data_list") or [])
+        if isinstance(item, dict)
+    )
+    if any(marker in f"{codec_tag} {codec_name} {side_data}" for marker in (
+        "dvh1",
+        "dvhe",
+        "dva1",
+        "dvav",
+        "dolby vision",
+    )):
+        return "Dolby Vision"
+    if transfer == "smpte2084":
+        return "HDR10"
+    if transfer == "arib-std-b67":
+        return "HLG"
+    if primaries == "bt2020" and any(
+        marker in pix_fmt for marker in ("10le", "10be", "12le", "12be")
+    ):
+        return "HDR"
+    return "SDR"
 
 
 class HLSRunner:
@@ -183,6 +216,7 @@ class HLSRunner:
         self._total_segments = 0
         self._download_started_at = 0.0
         self._first_error: BaseException | None = None
+        self._declared_hdr = ""
 
     def _check_cancel(self) -> None:
         if self.cancel_event.is_set():
@@ -256,6 +290,7 @@ class HLSRunner:
         resolved = resolver.resolve(
             self.task["url"], quality=str(self.task.get("quality") or "best")
         )
+        self._declared_hdr = resolved.hdr
         self._check_cancel()
 
         suggested_title = (
@@ -271,6 +306,9 @@ class HLSRunner:
             title=suggested_title,
             duration=resolved.duration,
             resolution=resolved.resolution,
+            width=resolved.width,
+            height=resolved.height,
+            hdr=resolved.hdr,
             total_segments=total_segments,
             stage="准备分片",
             progress=4,
@@ -301,6 +339,8 @@ class HLSRunner:
                 track, map_paths, segment_paths, combined_path, index
             )
             combined[track.kind] = combined_path
+            if track.kind == "video":
+                self._probe_current_stream(combined_path)
 
         self._check_cancel()
         output_format = str(self.task.get("format") or "mp4").lower()
@@ -339,6 +379,9 @@ class HLSRunner:
         shutil.move(str(merged_path), output_path)
         duration = round(float(probe.get("duration") or resolved.duration), 3)
         resolution = probe.get("resolution") or resolved.resolution
+        hdr = probe.get("hdr") or resolved.hdr or "SDR"
+        if hdr == "SDR" and resolved.hdr not in {"", "SDR"}:
+            hdr = resolved.hdr
         self.hooks.update(
             status="completed",
             stage="已完成",
@@ -350,6 +393,9 @@ class HLSRunner:
             thumbnail_path=str(thumbnail_path) if thumbnail_path else "",
             duration=duration,
             resolution=resolution,
+            width=probe.get("width") or resolved.width,
+            height=probe.get("height") or resolved.height,
+            hdr=hdr,
             downloaded_bytes=output_path.stat().st_size,
             completed_at=utc_now(),
             error="",
@@ -427,7 +473,9 @@ class HLSRunner:
 
         result_paths: dict[tuple[int, int], Path] = {}
         submitted: list[Future[Path]] = []
+        future_jobs: dict[Future[Path], tuple[int, int]] = {}
         abort_event = threading.Event()
+        sample_probed = False
 
         def worker(track_index: int, segment_index: int, segment: HLSSegment) -> Path:
             if self.cancel_event.is_set():
@@ -479,9 +527,11 @@ class HLSRunner:
         )
         try:
             for track_index, segment_index, segment in jobs:
-                submitted.append(
-                    executor.submit(worker, track_index, segment_index, segment)
+                future = executor.submit(
+                    worker, track_index, segment_index, segment
                 )
+                submitted.append(future)
+                future_jobs[future] = (track_index, segment_index)
             for future in as_completed(submitted):
                 if self.cancel_event.is_set():
                     abort_event.set()
@@ -490,6 +540,14 @@ class HLSRunner:
                     raise CancelledError("任务已取消")
                 try:
                     path = future.result()
+                    track_index, _ = future_jobs[future]
+                    if (
+                        not sample_probed
+                        and 0 <= track_index < len(tracks)
+                        and tracks[track_index].kind == "video"
+                    ):
+                        sample_probed = True
+                        self._probe_current_stream(path)
                 except CancelledError:
                     raise
                 except BaseException as exc:
@@ -513,6 +571,28 @@ class HLSRunner:
                 raise HLSError(f"分片 {segment_index + 1} 缺失")
             result_paths[(track_index, segment_index)] = path
         return result_paths
+
+    def _probe_current_stream(self, path: Path) -> None:
+        try:
+            probe = _probe_media(self.settings, path, self.cancel_event)
+        except MergeError as exc:
+            self.hooks.log(f"当前视频参数检测失败: {exc}")
+            return
+        resolution = probe.get("resolution") or ""
+        hdr = probe.get("hdr") or ""
+        if hdr == "SDR" and self._declared_hdr not in {"", "SDR"}:
+            hdr = self._declared_hdr
+        width = int(probe.get("width") or 0)
+        height = int(probe.get("height") or 0)
+        if not resolution:
+            return
+        self.hooks.update(
+            resolution=resolution,
+            width=width,
+            height=height,
+            hdr=hdr,
+        )
+        self.hooks.log(f"当前视频参数: {resolution}, {hdr or '动态范围未知'}")
 
     def _decrypt_segment(
         self,

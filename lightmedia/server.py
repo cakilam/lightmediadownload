@@ -14,6 +14,7 @@ from urllib.parse import parse_qs, quote, unquote, urlsplit
 from .config import Settings
 from .hls import HLSError
 from .manager import TaskConflict, TaskManager
+from .sites import YTDLPError
 
 
 STATIC_FILES = {
@@ -195,6 +196,8 @@ class AppHandler(BaseHTTPRequestHandler):
             self._error(400, str(exc))
         except HLSError as exc:
             self._error(422, str(exc))
+        except YTDLPError as exc:
+            self._error(422, str(exc))
         except TaskConflict as exc:
             self._error(409, str(exc))
         except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
@@ -233,6 +236,8 @@ class AppHandler(BaseHTTPRequestHandler):
         except ValueError as exc:
             self._error(400, str(exc))
         except HLSError as exc:
+            self._error(422, str(exc))
+        except YTDLPError as exc:
             self._error(422, str(exc))
         except TaskConflict as exc:
             self._error(409, str(exc))

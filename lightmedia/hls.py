@@ -81,6 +81,8 @@ class HLSVariant:
     average_bandwidth: int = 0
     resolution: str = ""
     codecs: str = ""
+    video_range: str = ""
+    frame_rate: float = 0
     audio_group: str = ""
     subtitle_group: str = ""
 
@@ -139,6 +141,22 @@ class ResolvedHLS:
         if self.selected_variant:
             return self.selected_variant.resolution
         return ""
+
+    @property
+    def width(self) -> int:
+        return parse_resolution(self.resolution)[0]
+
+    @property
+    def height(self) -> int:
+        return parse_resolution(self.resolution)[1]
+
+    @property
+    def hdr(self) -> str:
+        if not self.selected_variant:
+            return ""
+        return hdr_from_video_range(
+            self.selected_variant.video_range, self.selected_variant.codecs
+        )
 
     @property
     def segment_count(self) -> int:
@@ -235,15 +253,46 @@ def _build_variant(
         except ValueError:
             return 0
 
+    try:
+        frame_rate = float(attributes.get("FRAME-RATE", "0"))
+    except ValueError:
+        frame_rate = 0
+
     return HLSVariant(
         uri=_absolute_url(base_url, uri),
         bandwidth=as_int("BANDWIDTH"),
         average_bandwidth=as_int("AVERAGE-BANDWIDTH"),
         resolution=attributes.get("RESOLUTION", ""),
         codecs=attributes.get("CODECS", ""),
+        video_range=attributes.get("VIDEO-RANGE", "").upper(),
+        frame_rate=frame_rate,
         audio_group=attributes.get("AUDIO", ""),
         subtitle_group=attributes.get("SUBTITLES", ""),
     )
+
+
+def parse_resolution(value: str) -> tuple[int, int]:
+    match = re.search(r"(\d+)\s*[xX]\s*(\d+)", value or "")
+    if not match:
+        return 0, 0
+    return int(match.group(1)), int(match.group(2))
+
+
+def hdr_from_video_range(video_range: str, codecs: str = "") -> str:
+    normalized = (video_range or "").strip().upper()
+    codec_text = (codecs or "").lower()
+    is_dolby_vision = any(
+        marker in codec_text for marker in ("dvh1", "dvhe", "dva1", "dvav")
+    )
+    if is_dolby_vision:
+        return "Dolby Vision"
+    if normalized == "PQ":
+        return "HDR10"
+    if normalized == "HLG":
+        return "HLG"
+    if normalized == "SDR":
+        return "SDR"
+    return ""
 
 
 def parse_playlist(text: str, base_url: str) -> ParsedPlaylist:
@@ -696,6 +745,9 @@ class HLSResolver:
             "title": resolved.title,
             "duration": resolved.duration,
             "resolution": resolved.resolution,
+            "width": resolved.width,
+            "height": resolved.height,
+            "hdr": resolved.hdr,
             "isLive": resolved.is_live,
             "segmentCount": resolved.segment_count,
             "variantCount": len(resolved.variants),
@@ -709,6 +761,7 @@ class HLSResolver:
                 for variant in sorted(resolved.variants, key=_variant_sort_key)
             ],
             "audioSegments": len(audio_track.playlist.segments) if audio_track else 0,
+            "sourceType": "hls",
             "inspectedAt": utc_now(),
         }
 

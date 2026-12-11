@@ -22,6 +22,11 @@ TASK_FIELDS = {
     "speed",
     "duration",
     "resolution",
+    "width",
+    "height",
+    "hdr",
+    "source_type",
+    "site",
     "format",
     "quality",
     "output_name",
@@ -77,6 +82,11 @@ class Database:
                 speed REAL NOT NULL DEFAULT 0,
                 duration REAL NOT NULL DEFAULT 0,
                 resolution TEXT NOT NULL DEFAULT '',
+                width INTEGER NOT NULL DEFAULT 0,
+                height INTEGER NOT NULL DEFAULT 0,
+                hdr TEXT NOT NULL DEFAULT '',
+                source_type TEXT NOT NULL DEFAULT 'hls',
+                site TEXT NOT NULL DEFAULT '',
                 format TEXT NOT NULL DEFAULT 'mp4',
                 quality TEXT NOT NULL DEFAULT 'best',
                 output_name TEXT NOT NULL DEFAULT '',
@@ -95,6 +105,22 @@ class Database:
                 ON tasks(status);
             """
         )
+        existing = {
+            row["name"]
+            for row in self._connection.execute("PRAGMA table_info(tasks)").fetchall()
+        }
+        migrations = {
+            "width": "ALTER TABLE tasks ADD COLUMN width INTEGER NOT NULL DEFAULT 0",
+            "height": "ALTER TABLE tasks ADD COLUMN height INTEGER NOT NULL DEFAULT 0",
+            "hdr": "ALTER TABLE tasks ADD COLUMN hdr TEXT NOT NULL DEFAULT ''",
+            "source_type": (
+                "ALTER TABLE tasks ADD COLUMN source_type TEXT NOT NULL DEFAULT 'hls'"
+            ),
+            "site": "ALTER TABLE tasks ADD COLUMN site TEXT NOT NULL DEFAULT ''",
+        }
+        for column, statement in migrations.items():
+            if column not in existing:
+                self._connection.execute(statement)
         self._connection.commit()
 
     @staticmethod
@@ -117,6 +143,7 @@ class Database:
         format_name: str,
         quality: str,
         options: dict[str, Any],
+        source_type: str = "hls",
     ) -> dict[str, Any]:
         now = utc_now()
         with self._lock:
@@ -124,8 +151,8 @@ class Database:
                 """
                 INSERT INTO tasks (
                     id, url, filename, status, progress, stage, format, quality,
-                    options, created_at, updated_at
-                ) VALUES (?, ?, ?, 'queued', 0, '等待下载', ?, ?, ?, ?, ?)
+                    source_type, options, created_at, updated_at
+                ) VALUES (?, ?, ?, 'queued', 0, '等待下载', ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     task_id,
@@ -133,6 +160,7 @@ class Database:
                     filename,
                     format_name,
                     quality,
+                    source_type,
                     json.dumps(options, ensure_ascii=False),
                     now,
                     now,
@@ -287,6 +315,11 @@ def public_task(task: dict[str, Any]) -> dict[str, Any]:
         "speed": int(task.get("speed") or 0),
         "duration": float(task.get("duration") or 0),
         "resolution": task.get("resolution") or "",
+        "width": int(task.get("width") or 0),
+        "height": int(task.get("height") or 0),
+        "hdr": task.get("hdr") or "",
+        "sourceType": task.get("source_type") or "",
+        "site": task.get("site") or "",
         "format": task.get("format") or "mp4",
         "quality": task.get("quality") or "best",
         "outputName": output_name,

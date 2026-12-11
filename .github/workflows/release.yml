@@ -1,0 +1,55 @@
+name: Release
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  test-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install "yt-dlp[default]==2026.12.6"
+
+      - name: Run tests
+        env:
+          LMD_TEST_FFMPEG: /usr/bin/ffmpeg
+          LMD_TEST_FFPROBE: /usr/bin/ffprobe
+        run: python -m unittest discover -s tests -v
+
+      - name: Build release packages
+        run: python scripts/package_release.py
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lightmediadownload-${{ github.ref_name }}
+          path: |
+            release/lightmediadownload-docker.zip
+            release/lightmediadownload-docker.tar.gz
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            release/lightmediadownload-docker.zip
+            release/lightmediadownload-docker.tar.gz
+

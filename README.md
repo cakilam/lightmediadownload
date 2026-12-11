@@ -1,17 +1,50 @@
-# Lightmediadownloader
+# lightmediadownload
 
-一个面向 Docker 部署的 M3U8/HLS 下载与自动合并工具。参考
+一个面向 Docker 部署的 HLS、Bilibili、YouTube 等网络视频下载与自动合并工具。参考
 [mediago-dev/mediago](https://github.com/mediago-dev/mediago) 的使用方式，
 但下载、队列和合并链路独立实现，重点解决 Docker 版分片下载后不合并、
 合并慢、合并失败仍显示成功的问题。
 
-## 快速启动
+## Docker Hub 镜像
+
+已发布到 Docker Hub，当前镜像架构为 `linux/amd64`：
+
+```text
+k1rashark/lightmediadownload:1.1.1
+k1rashark/lightmediadownload:latest
+```
+
+推荐直接使用镜像版 Compose：
+
+```bash
+docker compose -f docker-compose.hub.yml pull
+docker compose -f docker-compose.hub.yml up -d
+```
+
+也可以在 NAS SSH 中直接运行：
+
+```bash
+docker run -d \
+  --name lightmediadownload \
+  --restart unless-stopped \
+  -p 18765:18765 \
+  -v /volume1/docker/lightmediadownload/data:/data \
+  -v /volume1/media/Lightmedia:/downloads \
+  -e LMD_DOWNLOAD_DIR=/downloads \
+  k1rashark/lightmediadownload:1.1.1
+```
+
+打开 `http://服务器地址:18765`。
+
+## 源码构建
 
 ```bash
 docker compose up -d --build
 ```
 
-打开 `http://服务器地址:18765`。
+`docker-compose.yml` 是源码构建模式，要求整个项目目录里同时存在
+`Dockerfile`、`app.py`、`lightmedia/` 和 `web/`。绿联 Docker 项目不能只粘贴
+Compose 内容，否则会出现 `open Dockerfile: no such file or directory`。
 
 数据库、缩略图和临时分片默认保存在宿主机的 `./data` 目录。下载成品默认保存在
 `./data/downloads`，也可以通过 `LMD_HOST_DOWNLOAD_DIR` 指向 NAS 上的其他共享文件夹。
@@ -39,6 +72,8 @@ data/downloads/    # 默认成品目录，可在 .env 中修改
 ![深色设置](screenshots/settings-dark.png)
 
 ![移动端](screenshots/queue-mobile.png)
+
+![网络视频与媒体参数](screenshots/queue-site-support.png)
 
 如果服务暴露在公网，建议设置访问令牌：
 
@@ -81,13 +116,16 @@ Compose 会把这个宿主机路径挂载为容器内的 `/downloads`。数据�
 
 - Docker Web UI，桌面与移动端响应式布局，浅色/深色主题。
 - 并发分片下载、任务队列、暂停/取消、失败重试、实时速度和分片进度。
+- 下载任务卡片实时显示分辨率、HDR10、HLG、Dolby Vision 或 SDR 状态。
+- HLS 直链使用内置并发下载器；Bilibili、YouTube 和其他
+  yt-dlp 支持站点使用网络视频引擎。
 - MP4/MKV 输出，清晰度预检，Referer、Cookie、User-Agent、额外请求头、
   HTTP 代理和任务级并发配置。
 - 媒体库内直接播放、范围请求、缩略图、下载和删除。
 - SQLite 持久化；服务重启后自动恢复未完成任务。
-- 纯 Python 标准库 Web 服务，无 Node.js/Python 第三方包依赖。
+- 纯 Python 标准库 Web 服务，网络视频引擎使用 yt-dlp。
 - amd64/arm64 均可通过同一 Dockerfile 构建，镜像内包含 ffmpeg、ffprobe、
-  OpenSSL、tini 和 gosu。
+  OpenSSL、yt-dlp、Deno、tini 和 gosu。
 
 ## 环境变量
 
@@ -170,7 +208,10 @@ python -m unittest discover -s tests -v
 
 ## 使用边界
 
-- 主要面向 VOD HLS；直播列表会下载任务创建时当前可见的分片快照。
+- 直接 HLS 主要面向 VOD；直播列表会下载任务创建时当前可见的分片快照。
+- Bilibili、YouTube 等站点由 yt-dlp 支持。高清、会员或登录内容需要在任务
+  的请求参数里填写对应 Cookie；当前版本不下载 yt-dlp 不支持的 DRM 内容。
+- 网络视频直播流暂不支持。
 - 支持 MPEG-TS 与 fMP4 HLS 分片；`SAMPLE-AES`/DRM 加密流不支持。
 - 仅支持 HTTP/HTTPS 播放列表和 HTTP/HTTPS 代理。
 - 请只下载你有权保存的内容，并遵守来源网站的条款与当地法律。

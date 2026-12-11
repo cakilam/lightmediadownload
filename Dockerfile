@@ -19,6 +19,9 @@ RUN apt-get update \
     && useradd --system --uid 10001 --gid lightmedia \
         --home-dir /app --shell /usr/sbin/nologin lightmedia
 
+RUN python -m pip install --no-cache-dir \
+        "yt-dlp[default,deno]==2026.12.6"
+
 WORKDIR /app
 
 COPY . /app

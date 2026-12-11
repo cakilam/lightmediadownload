@@ -11,7 +11,12 @@ from typing import Any
 from urllib.parse import urlparse
 
 from .config import Settings
-from .engine import HLSRunner, RunnerHooks, inspect_url
+from .engine import HLSRunner, RunnerHooks, inspect_url as inspect_hls_url
+from .sites import (
+    YTDLPRunner,
+    detect_source_type,
+    inspect_site_url,
+)
 from .store import ACTIVE_STATUSES, Database, public_task
 from .utils import (
     ensure_extension,
@@ -87,6 +92,7 @@ class TaskManager:
             "proxy": proxy,
             "concurrency": concurrency,
         }
+        source_type = detect_source_type(url)
         task_id = uuid.uuid4().hex[:12]
         task = self.database.create_task(
             task_id=task_id,
@@ -95,6 +101,7 @@ class TaskManager:
             format_name=format_name,
             quality=quality,
             options=options,
+            source_type=source_type,
         )
         self._enqueue(task_id)
         return public_task(task)
@@ -124,7 +131,7 @@ class TaskManager:
         self.database.update_task(
             task_id,
             status="analyzing",
-            stage="解析播放列表",
+            stage="解析播放列表" if task.get("source_type") == "hls" else "解析网络视频",
             progress=1,
             speed=0,
             error="",
@@ -142,6 +149,11 @@ class TaskManager:
                 "speed",
                 "duration",
                 "resolution",
+                "width",
+                "height",
+                "hdr",
+                "source_type",
+                "site",
                 "output_name",
                 "output_path",
                 "thumbnail_path",
@@ -162,13 +174,17 @@ class TaskManager:
                 else:
                     self._processes[task_id] = process
 
-        runner = HLSRunner(
-            self.settings,
-            self.database,
-            task,
-            cancel_event,
-            RunnerHooks(update=update, log=log, register_process=register_process),
+        hooks = RunnerHooks(
+            update=update, log=log, register_process=register_process
         )
+        if task.get("source_type") == "ytdlp":
+            runner = YTDLPRunner(
+                self.settings, self.database, task, cancel_event, hooks
+            )
+        else:
+            runner = HLSRunner(
+                self.settings, self.database, task, cancel_event, hooks
+            )
         try:
             runner.run()
         finally:
@@ -240,7 +256,11 @@ class TaskManager:
         headers = normalize_headers(payload.get("headers") or {})
         proxy = str(payload.get("proxy") or "").strip()
         quality = str(payload.get("quality") or "best").lower()
-        return inspect_url(
+        if detect_source_type(url) == "hls":
+            return inspect_hls_url(
+                self.settings, url, headers=headers, proxy=proxy, quality=quality
+            )
+        return inspect_site_url(
             self.settings, url, headers=headers, proxy=proxy, quality=quality
         )
 
@@ -369,6 +389,15 @@ class TaskManager:
         openssl_ok, openssl_version = version(
             self.settings.openssl_bin, ["version"]
         )
+        deno_ok, deno_version = version("deno", ["--version"])
+        try:
+            import yt_dlp
+
+            ytdlp_ok = True
+            ytdlp_version = f"yt-dlp {yt_dlp.version.__version__}"
+        except ImportError:
+            ytdlp_ok = False
+            ytdlp_version = ""
         self._engine_info = {
             "ffmpegAvailable": ffmpeg_ok,
             "ffmpegVersion": ffmpeg_version,
@@ -376,6 +405,10 @@ class TaskManager:
             "ffprobeVersion": ffprobe_version,
             "opensslAvailable": openssl_ok,
             "opensslVersion": openssl_version,
+            "ytdlpAvailable": ytdlp_ok,
+            "ytdlpVersion": ytdlp_version,
+            "denoAvailable": deno_ok,
+            "denoVersion": deno_version,
             "maxActiveTasks": self.settings.max_active_tasks,
             "maxSegmentConcurrency": self.settings.max_segment_concurrency,
         }

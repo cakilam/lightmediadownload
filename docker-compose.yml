@@ -1,10 +1,10 @@
 services:
-  lightmediadownloader:
+  lightmediadownload:
     build:
       context: .
       dockerfile: Dockerfile
-    image: lightmediadownloader:latest
-    container_name: lightmediadownloader
+    image: k1rashark/lightmediadownload:1.1.1
+    container_name: lightmediadownload
     restart: unless-stopped
     ports:
       - "${LMD_HTTP_PORT:-18765}:18765"

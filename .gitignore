@@ -8,6 +8,10 @@ downloads/*
 !downloads/.gitkeep
 tests/.tmp/
 release/
+.dockerhub-token
+.dockerhub-password
+.github-token
+.github-token.txt
 ffmpeg.exe
 ffprobe.exe
 

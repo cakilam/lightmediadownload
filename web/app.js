@@ -175,6 +175,47 @@
     return "";
   }
 
+  function taskResolutionLabel(task) {
+    const width = Number(task.width || 0);
+    const height = Number(task.height || 0);
+    if (width && height) {
+      return height > width ? `${width}x${height}` : `${height}P`;
+    }
+    const match = String(task.resolution || "").match(/(\d+)\s*[xX]\s*(\d+)/);
+    if (match) {
+      return Number(match[2]) > Number(match[1])
+        ? `${match[1]}x${match[2]}`
+        : `${match[2]}P`;
+    }
+    if (taskIsActive(task)) return "分辨率检测中";
+    return "";
+  }
+
+  function taskHdrLabel(task) {
+    if (task.hdr) return task.hdr;
+    if (taskIsActive(task)) return "HDR 检测中";
+    return "";
+  }
+
+  function taskMediaChips(task) {
+    const resolution = taskResolutionLabel(task);
+    const hdr = taskHdrLabel(task);
+    const chips = [];
+    if (resolution) {
+      chips.push(
+        `<span class="media-chip resolution-chip ${resolution.includes("检测") ? "is-detecting" : ""}">${escapeHtml(resolution)}</span>`
+      );
+    }
+    if (hdr) {
+      const normalized = hdr.toUpperCase();
+      const isHdr = !normalized.includes("SDR") && !normalized.includes("检测");
+      chips.push(
+        `<span class="media-chip hdr-chip ${isHdr ? "is-hdr" : ""} ${normalized.includes("检测") ? "is-detecting" : ""}">${escapeHtml(hdr)}</span>`
+      );
+    }
+    return chips.join("");
+  }
+
   function toast(message, type = "success") {
     const stack = $("#toast-stack");
     const node = document.createElement("div");
@@ -364,9 +405,8 @@
       const statusClass = taskStatusClass(task.status);
       const progress = clamp(Number(task.progress || 0), 0, 100);
       const metaParts = [
-        `<span class="domain">${escapeHtml(hostFromUrl(task.url))}</span>`,
+        `<span class="domain">${escapeHtml(task.site || hostFromUrl(task.url))}</span>`,
       ];
-      if (task.resolution) metaParts.push(`<span>${escapeHtml(task.resolution)}</span>`);
       if (task.duration) metaParts.push(`<span>${formatDuration(task.duration)}</span>`);
       if (task.totalSegments) metaParts.push(`<span>${task.completedSegments}/${task.totalSegments} 分片</span>`);
       const meta = metaParts.join('<span class="separator"></span>');
@@ -382,6 +422,7 @@
           <div class="task-main">
             <div class="task-title-row">
               <span class="task-title" title="${escapeHtml(task.title)}">${escapeHtml(task.title)}</span>
+              <span class="media-chips">${taskMediaChips(task)}</span>
             </div>
             <div class="task-meta">${meta}</div>
             <div class="task-progress-row">
@@ -467,7 +508,7 @@
           </div>
         </div>
         <h3 class="detail-title" title="${escapeHtml(task.title)}">${escapeHtml(task.title)}</h3>
-        <span class="detail-subtitle">${escapeHtml(hostFromUrl(task.url))} · ${escapeHtml(task.resolution || task.format.toUpperCase())}</span>
+        <span class="detail-subtitle">${escapeHtml(task.site || hostFromUrl(task.url))} · ${escapeHtml(task.resolution || task.format.toUpperCase())}${task.hdr ? ` · ${escapeHtml(task.hdr)}` : ""}</span>
         <div class="detail-stats">
           <div class="detail-stat"><span>速度 / 体积</span><strong>${sizeOrSpeed}</strong></div>
           <div class="detail-stat"><span>分片</span><strong>${segments}</strong></div>
@@ -490,6 +531,8 @@
       ["engine-ffmpeg", engine.ffmpegAvailable, engine.ffmpegVersion],
       ["engine-ffprobe", engine.ffprobeAvailable, engine.ffprobeVersion],
       ["engine-openssl", engine.opensslAvailable, engine.opensslVersion],
+      ["engine-ytdlp", engine.ytdlpAvailable, engine.ytdlpVersion],
+      ["engine-deno", engine.denoAvailable, engine.denoVersion],
     ];
     pairs.forEach(([id, available, version]) => {
       const node = document.getElementById(id);
@@ -794,10 +837,10 @@
       const media = data.media || {};
       result.innerHTML = `
         <div class="inspect-result-grid">
-          <div><span>清晰度</span><strong>${escapeHtml(media.resolution || "AUTO")}</strong></div>
+          <div><span>画质</span><strong>${escapeHtml(media.resolution || "AUTO")}${media.hdr ? ` · ${escapeHtml(media.hdr)}` : ""}</strong></div>
           <div><span>时长</span><strong>${formatDuration(media.duration)}</strong></div>
-          <div><span>分片</span><strong>${Number(media.segmentCount || 0)}</strong></div>
-          <div><span>清晰度项</span><strong>${Number(media.variantCount || 1)}</strong></div>
+          <div><span>来源</span><strong>${escapeHtml(media.sourceType === "hls" || !media.sourceType ? "HLS" : media.site || "网络视频")}</strong></div>
+          <div><span>媒体项</span><strong>${Number(media.segmentCount || media.variantCount || 1)}</strong></div>
         </div>`;
       result.hidden = false;
     } catch (error) {
