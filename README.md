@@ -37,7 +37,7 @@ docker run -d \
 打开 `http://服务器地址:18765`。
 
 ## Compose构建
-services:
+```services:
   lightmediadownload:
     build:
       context: .
@@ -62,6 +62,7 @@ services:
       LMD_INSECURE_TLS: "${LMD_INSECURE_TLS:-false}"
       TZ: "${TZ:-Asia/Shanghai}"
     stop_grace_period: 45s
+```
 
 ## 源码构建
 
